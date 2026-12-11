@@ -5,12 +5,12 @@ Sitio de **La Previa** con dos partes:
 | Página | Para quién | Link |
 |---|---|---|
 | **Página inicial** (`index.html`) | Clientes: promos, carta, partidos, rincón del 10 y reservas por WhatsApp | https://miro0292.github.io/Laprevia/ |
-| **Sistema interno** (`sistema.html`) | Staff: caja, inventario, bolsa de tragos y pedidos musicales | https://miro0292.github.io/Laprevia/sistema.html |
+| **Sistema interno** (`sistema.html`) | Staff: caja, inventario, bolsa de tragos, apuestas y pedidos musicales | https://miro0292.github.io/Laprevia/sistema.html |
 
 ## ⚽ Página inicial (bar futbolero)
 
 - Portada **modo bandera argentina** (franjas celeste y blanca, Sol de Mayo, camiseta 10), cinta de promos y menú adaptado a celular.
-- Menú desplegable **Sistema** en la barra de arriba con acceso directo a **Ventas, Admin, Bolsa y Música**. Los links viejos tipo `/Laprevia/#bolsa` redirigen solos al sistema.
+- Menú desplegable **Sistema** en la barra de arriba con acceso directo a **Ventas, Admin, Bolsa, Apuestas y Música**. Los links viejos tipo `/Laprevia/#bolsa` redirigen solos al sistema.
 - **Promos** de fernet, choripán, cerveza y cócteles. Las que valen solo algunos días muestran la etiqueta **HOY** automáticamente.
 - **Carta** por categorías, **partidos** que se pasan y explicación de la **bolsa de tragos**.
 - **El rincón del 10**: galería homenaje con lugares para fotos (ver [`img/LEEME.md`](img/LEEME.md)). Sin fotos, muestra ilustraciones.
@@ -48,7 +48,13 @@ Aplicación web interna diseñada para la gestión operativa de **La Previa**, i
 - **Apertura:** los precios se empiezan a mover recién a partir de 10 unidades vendidas en la noche, y tienen un **techo** de 2× el precio base (ambos configurables).
 - Ranking en vivo de los tragos más vendidos y los de menor demanda.
 
-### 4. 🎵 Música (Pedidos de Canciones)
+### 4. ⚽ Apuestas (Polla futbolera + mejor y peor bebida)
+- **Mejor y peor bebida, como en la bolsa:** podio con la de *mayor alza* (la más vendida, que cuesta más) y la de *mayor baja* (la menos vendida, que cuesta menos), con variación, gráfico y cuota. También aparece arriba del tablero de la Bolsa.
+- **Polla futbolera:** se crean partidos con premio; el staff carga los pronósticos de cada cliente o mesa, cierra los pronósticos cuando arranca el partido y carga el resultado.
+- **Puntos:** resultado exacto = 3, acertar ganador o empate = 1. Ranking de la noche acumulado.
+- **Sin dinero:** el premio es un trago de la casa. Cobrar por participar o apostar plata en Colombia requiere autorización de Coljuegos.
+
+### 5. 🎵 Música (Pedidos de Canciones)
 - Formulario para solicitar canciones por título y artista, y buscador sobre la cola.
 - Cola interactiva de pedidos de la noche con sistema de votación para priorizar temas y control de canciones ya reproducidas. Pedir un tema que ya está en cola le suma un voto.
 

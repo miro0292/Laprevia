@@ -63,8 +63,23 @@ function seedSongs() {
   }));
 }
 
+function seedPolla() {
+  const now = Date.now();
+  const final = { id: uid(), home: 'Boca', away: 'River', kickoff: now - 150 * 60000, prize: 'Un fernet con coca', status: 'finalizado', homeGoals: 2, awayGoals: 1 };
+  const open = { id: uid(), home: 'Argentina', away: 'Colombia', kickoff: now + 90 * 60000, prize: 'Una jarra de fernet', status: 'abierto', homeGoals: null, awayGoals: null };
+  const predictions = [
+    [final, 'Mesa 4', 2, 1], [final, 'Juli', 1, 1], [final, 'Andrés', 3, 1], [final, 'Caro', 0, 2],
+    [open, 'Mesa 4', 2, 0], [open, 'Andrés', 1, 1], [open, 'Caro', 1, 2],
+  ].map(([m, name, home, away], i) => ({ id: uid(), matchId: m.id, name, home, away, ts: now - (140 - i * 10) * 60000 }));
+  return { matches: [final, open], predictions };
+}
+
 function seedState() {
-  const st = { version: 1, products: seedProducts(), sales: [], songs: seedSongs(), market: { ...DEFAULT_MARKET } };
+  const polla = seedPolla();
+  const st = {
+    version: 1, products: seedProducts(), sales: [], songs: seedSongs(), market: { ...DEFAULT_MARKET },
+    matches: polla.matches, predictions: polla.predictions,
+  };
   // Simula la primera parte de la noche para que la bolsa tenga movimiento.
   const totalW = st.products.reduce((a, p) => a + p._w, 0);
   const pick = () => {
@@ -94,6 +109,8 @@ function loadState() {
         st.sales = Array.isArray(st.sales) ? st.sales : [];
         st.songs = Array.isArray(st.songs) ? st.songs : [];
         st.market = { ...DEFAULT_MARKET, ...(st.market || {}) };
+        if (!Array.isArray(st.matches)) Object.assign(st, seedPolla()); // datos guardados antes de existir Apuestas
+        st.predictions = Array.isArray(st.predictions) ? st.predictions : [];
         st.products.forEach((p) => {
           p.price ??= p.basePrice; p.prevPrice ??= p.price;
           if (!Array.isArray(p.history) || !p.history.length) p.history = [p.price];
@@ -186,6 +203,92 @@ const nightTotal = () => state.sales.reduce((a, s) => a + s.total, 0);
 const trendOf = (p) => (p.price > p.basePrice ? 'up' : p.price < p.basePrice ? 'down' : 'flat');
 const arrowOf = (p) => (p.price > p.prevPrice ? '▲' : p.price < p.prevPrice ? '▼' : '•');
 
+/* ---------------- Mejor y peor bebida (como en la bolsa) ---------------- */
+
+// La "mejor bebida" es la más vendida (la que más sube); la "peor", la menos vendida (la que más baja).
+function bestWorst(snap = marketSnapshot()) {
+  if (!state.products.length) return null;
+  const ranked = state.products
+    .map((p) => ({ p, u: snap.units[p.id] || 0 }))
+    .sort((a, b) => b.u - a.u || b.p.price / b.p.basePrice - a.p.price / a.p.basePrice);
+  const best = ranked[0];
+  const minU = ranked[ranked.length - 1].u;
+  const ties = ranked.filter((r) => r.u === minU).sort((a, b) => a.p.price / a.p.basePrice - b.p.price / b.p.basePrice);
+  return { best, worst: ties[0], worstTies: ties.length - 1, snap };
+}
+
+function podiumCard(kind, r, snap, extra = '') {
+  const p = r.p;
+  const diff = p.price - p.basePrice;
+  const diffPct = (diff / p.basePrice) * 100;
+  const share = snap.total ? (r.u / snap.total) * 100 : 0;
+  const t = kind === 'best' ? 'up' : 'down';
+  const sign = diff > 0 ? '+' : diff < 0 ? '−' : '±';
+  return `<div class="pod ${kind}">
+    <div class="pod-tag">${kind === 'best' ? '🚀 Mayor alza · mejor bebida' : '🧊 Mayor baja · peor bebida'}</div>
+    <div class="pod-ticker">${esc(p.name.toUpperCase())}</div>
+    <div class="pod-price ${trendOf(p)}">${money(p.price)} <span>${t === 'up' ? '▲' : '▼'}</span></div>
+    <div class="pod-change ${trendOf(p)}">${sign}${money(Math.abs(diff))} (${sign}${pct(Math.abs(diffPct))}) vs. base ${money(p.basePrice)}</div>
+    <div class="${trendOf(p)}">${sparkline(p.history)}</div>
+    <div class="pod-meta"><span>${r.u} vendidos</span><span>Cuota ${pct(share)}</span></div>
+    <div class="pod-why">${kind === 'best' ? 'Es la más pedida: <b class="up">cuesta más</b>.' : `Es la menos pedida: <b class="down">cuesta menos</b>.${extra}`}</div>
+  </div>`;
+}
+
+function podiumHTML() {
+  const bw = bestWorst();
+  if (!bw) return '<p class="empty">No hay productos cargados.</p>';
+  const { best, worst, worstTies, snap } = bw;
+  const m = state.market;
+  const status = !snap.total
+    ? '<p class="pod-note">Todavía no hay ventas: todas las bebidas cotizan a su precio base.</p>'
+    : !snap.open
+      ? `<p class="pod-note">🔔 Mercado en apertura: los precios empiezan a moverse a las ${m.minVolume} unidades vendidas (${snap.total}/${m.minVolume}).</p>`
+      : '';
+  const tieNote = worstTies > 0 ? ` <span class="muted">(empatada con ${worstTies} más)</span>` : '';
+  return `${status}<div class="podium">
+    ${podiumCard('best', best, snap)}
+    <div class="pod-rule">
+      <div><b class="up">▲ Más se vende</b><br>más cuesta</div>
+      <div class="pod-vs">VS</div>
+      <div><b class="down">▼ Menos se vende</b><br>menos cuesta</div>
+      <small>Cada ${String(m.stepPct).replace('.', ',')}% de cuota por encima o por debajo de la media (${pct(snap.fair)}) mueve el precio ${money(m.stepAmount)}.</small>
+    </div>
+    ${podiumCard('worst', worst, snap, tieNote)}
+  </div>`;
+}
+
+/* ---------------- Apuestas: polla futbolera ---------------- */
+// Sin dinero: los clientes pronostican, suman puntos y el premio es un trago de la casa.
+const POINTS_EXACT = 3;  // acertó el resultado exacto
+const POINTS_RESULT = 1; // acertó ganador o empate
+
+const match = (id) => state.matches.find((m) => m.id === id);
+const predsOf = (id) => state.predictions.filter((p) => p.matchId === id);
+const fmtKick = new Intl.DateTimeFormat('es-AR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const STATUS_LABEL = { abierto: 'Pronósticos abiertos', cerrado: 'Pronósticos cerrados', finalizado: 'Finalizado' };
+
+function predPoints(m, p) {
+  if (m.status !== 'finalizado') return null;
+  if (p.home === m.homeGoals && p.away === m.awayGoals) return POINTS_EXACT;
+  return Math.sign(p.home - p.away) === Math.sign(m.homeGoals - m.awayGoals) ? POINTS_RESULT : 0;
+}
+
+function pollaRanking() {
+  const rows = new Map();
+  for (const m of state.matches) {
+    if (m.status !== 'finalizado') continue;
+    for (const p of predsOf(m.id)) {
+      const key = norm(p.name);
+      const r = rows.get(key) || { name: p.name, points: 0, exact: 0, played: 0 };
+      const pts = predPoints(m, p);
+      r.points += pts; r.played++; if (pts === POINTS_EXACT) r.exact++;
+      rows.set(key, r);
+    }
+  }
+  return [...rows.values()].sort((a, b) => b.points - a.points || b.exact - a.exact || a.name.localeCompare(b.name));
+}
+
 /* ---------------- Render ---------------- */
 
 function renderAll() {
@@ -194,6 +297,7 @@ function renderAll() {
   if (ui.tab === 'ventas') renderVentas();
   if (ui.tab === 'admin') renderAdmin();
   if (ui.tab === 'bolsa') renderBolsa();
+  if (ui.tab === 'apuestas') renderApuestas();
   if (ui.tab === 'musica') renderMusica();
 }
 
@@ -352,6 +456,7 @@ function renderBolsa() {
   $('#market-rule').textContent = `Por cada ${String(m.stepPct).replace('.', ',')}% de cuota de ventas por encima de la media (${pct(snap.fair)}) el precio sube ${money(m.stepAmount)}; por debajo, baja hasta el piso.`;
   $('#market-status').innerHTML = snap.open ? '' :
     `<div class="market-banner">🔔 Mercado en apertura: los precios se mueven a partir de ${m.minVolume} unidades vendidas (${snap.total}/${m.minVolume}).</div>`;
+  $('#bolsa-podium').innerHTML = podiumHTML().replace(/<p class="pod-note">[\s\S]*?<\/p>/, ''); // el aviso ya está arriba
 
   const sorted = state.products.slice().sort((a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) || a.name.localeCompare(b.name));
   $('#board').innerHTML = sorted.map((p) => {
@@ -377,6 +482,80 @@ function renderBolsa() {
 }
 
 /* ----- Música ----- */
+
+/* ----- Apuestas ----- */
+
+function renderApuestas() {
+  $('#apuestas-podium').innerHTML = podiumHTML();
+
+  // Formulario de pronóstico: solo partidos abiertos
+  const open = state.matches.filter((m) => m.status === 'abierto').sort((a, b) => a.kickoff - b.kickoff);
+  const sel = $('#pred-match');
+  const prev = sel.value;
+  sel.innerHTML = open.length
+    ? open.map((m) => `<option value="${m.id}">${esc(m.home)} vs ${esc(m.away)} · ${fmtKick.format(m.kickoff)}</option>`).join('')
+    : '<option value="">No hay partidos abiertos</option>';
+  if (open.some((m) => m.id === prev)) sel.value = prev;
+  const cur = match(sel.value);
+  $('#pred-home-label').textContent = cur ? `Goles ${cur.home}` : 'Goles local';
+  $('#pred-away-label').textContent = cur ? `Goles ${cur.away}` : 'Goles visitante';
+  $('#btn-pred').disabled = !open.length;
+
+  // Partidos: abiertos primero, después cerrados, después finalizados
+  const order = { abierto: 0, cerrado: 1, finalizado: 2 };
+  const list = state.matches.slice().sort((a, b) => order[a.status] - order[b.status] || a.kickoff - b.kickoff);
+  $('#match-list').innerHTML = list.map((m) => {
+    const preds = predsOf(m.id).slice();
+    const done = m.status === 'finalizado';
+    if (done) preds.sort((a, b) => predPoints(m, b) - predPoints(m, a) || a.ts - b.ts);
+    else preds.sort((a, b) => a.ts - b.ts);
+    const top = done && preds.length ? Math.max(...preds.map((p) => predPoints(m, p))) : 0;
+    const winners = done && top > 0 ? preds.filter((p) => predPoints(m, p) === top) : [];
+    const badge = m.status === 'abierto' ? 'ok' : m.status === 'cerrado' ? 'low' : 'done';
+    const rows = preds.map((p) => {
+      const pts = predPoints(m, p);
+      const win = winners.includes(p);
+      return `<tr class="${win ? 'row-win' : ''}">
+        <td>${win ? '🏆 ' : ''}${esc(p.name)}</td>
+        <td class="num">${p.home} - ${p.away}</td>
+        <td class="num">${pts === null ? '—' : `<b class="${pts ? 'up' : 'muted'}">${pts} pt${pts === 1 ? '' : 's'}</b>`}</td>
+        <td class="actions">${done ? '' : `<button class="icon-btn" data-action="delete-pred" data-id="${p.id}" aria-label="Borrar pronóstico de ${esc(p.name)}">✕</button>`}</td>
+      </tr>`;
+    }).join('');
+    const resultForm = m.status === 'cerrado' ? `<div class="result-form">
+        <label>${esc(m.home)}<input type="number" min="0" max="30" class="rh" value="${m.homeGoals ?? ''}" inputmode="numeric"></label>
+        <span>-</span>
+        <label>${esc(m.away)}<input type="number" min="0" max="30" class="ra" value="${m.awayGoals ?? ''}" inputmode="numeric"></label>
+        <button class="btn primary sm" data-action="finish-match" data-id="${m.id}">Cargar resultado</button>
+      </div>` : '';
+    const buttons = {
+      abierto: `<button class="btn sm warn" data-action="close-match" data-id="${m.id}">⏱ Cerrar pronósticos</button>`,
+      cerrado: `<button class="btn sm" data-action="reopen-match" data-id="${m.id}">Reabrir pronósticos</button>`,
+      finalizado: `<button class="btn sm" data-action="edit-result" data-id="${m.id}">Corregir resultado</button>`,
+    }[m.status];
+    return `<article class="match ${m.status}">
+      <div class="match-head">
+        <div>
+          <div class="match-teams">${esc(m.home)} <span class="match-score">${done ? `${m.homeGoals} - ${m.awayGoals}` : 'vs'}</span> ${esc(m.away)}</div>
+          <div class="muted">${fmtKick.format(m.kickoff)} · Premio: ${esc(m.prize || '—')} · ${preds.length} pronóstico${preds.length === 1 ? '' : 's'}</div>
+        </div>
+        <span class="badge ${badge}">${STATUS_LABEL[m.status]}</span>
+      </div>
+      ${done ? `<div class="match-winner">${winners.length
+        ? `🏆 ${winners.length > 1 ? 'Ganan' : 'Gana'} <b>${winners.map((w) => esc(w.name)).join(', ')}</b> con ${top} pt${top === 1 ? '' : 's'} → ${esc(m.prize || 'premio de la casa')}`
+        : 'Nadie acertó: el premio queda para el próximo partido.'}</div>` : ''}
+      ${preds.length ? `<div class="table-wrap"><table class="table compact"><thead><tr><th>Cliente</th><th class="num">Pronóstico</th><th class="num">Puntos</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : '<p class="empty">Todavía no hay pronósticos.</p>'}
+      ${resultForm}
+      <div class="match-actions">${buttons}<button class="btn sm danger" data-action="delete-match" data-id="${m.id}">Eliminar</button></div>
+    </article>`;
+  }).join('') || '<p class="empty">No hay partidos cargados. Creá uno con el formulario.</p>';
+
+  const ranking = pollaRanking();
+  $('#polla-ranking').innerHTML = ranking.length
+    ? ranking.slice(0, 10).map((r) => `<li><div><b>${esc(r.name)}</b><div class="muted">${r.played} partido${r.played === 1 ? '' : 's'} · ${r.exact} exacto${r.exact === 1 ? '' : 's'}</div></div><span class="r-units"><b>${r.points}</b> pts</span></li>`).join('')
+    : '<p class="empty">El ranking aparece cuando termine el primer partido.</p>';
+}
 
 function renderMusica() {
   const q = norm(ui.songQuery);
@@ -413,7 +592,7 @@ function commit(msg, kind) {
 }
 
 function setTab(tab) {
-  if (!['ventas', 'admin', 'bolsa', 'musica'].includes(tab)) tab = 'ventas';
+  if (!['ventas', 'admin', 'bolsa', 'apuestas', 'musica'].includes(tab)) tab = 'ventas';
   ui.tab = tab;
   if (location.hash !== `#${tab}`) history.replaceState(null, '', `#${tab}`);
   renderAll();
@@ -485,9 +664,11 @@ const actions = {
   },
 
   'reset-night': () => {
-    if (!confirm('¿Reiniciar la noche? Se borran las ventas y la cola de canciones, y los precios vuelven al base. El stock y el catálogo se mantienen.')) return;
+    if (!confirm('¿Reiniciar la noche? Se borran las ventas, la cola de canciones y las apuestas (partidos y pronósticos), y los precios vuelven al base. El stock y el catálogo se mantienen.')) return;
     state.sales = [];
     state.songs = [];
+    state.matches = [];
+    state.predictions = [];
     state.products.forEach((p) => { p.price = p.basePrice; p.prevPrice = p.basePrice; p.history = [p.basePrice]; });
     ui.cart = [];
     commit('🌙 Noche reiniciada.', 'ok');
@@ -498,6 +679,58 @@ const actions = {
     ui.cart = []; ui.editingId = null;
     $('#product-form').dataset.filledFor = '';
     commit('Demo restaurada.', 'ok');
+  },
+
+  /* ----- Apuestas ----- */
+  'close-match': (el) => {
+    const m = match(el.dataset.id);
+    if (!m) return;
+    m.status = 'cerrado';
+    commit(`⏱ Pronósticos cerrados: ${m.home} vs ${m.away}. Cargá el resultado cuando termine.`);
+  },
+  'reopen-match': (el) => {
+    const m = match(el.dataset.id);
+    if (!m) return;
+    m.status = 'abierto';
+    commit(`Pronósticos abiertos de nuevo: ${m.home} vs ${m.away}`);
+  },
+  'edit-result': (el) => {
+    const m = match(el.dataset.id);
+    if (!m) return;
+    m.status = 'cerrado'; // vuelve a mostrar el formulario con el resultado cargado
+    commit();
+  },
+  'finish-match': (el) => {
+    const m = match(el.dataset.id);
+    if (!m) return;
+    const card = el.closest('.match');
+    const h = card.querySelector('.rh').value;
+    const a = card.querySelector('.ra').value;
+    const hg = Number(h), ag = Number(a);
+    if (h === '' || a === '' || !Number.isInteger(hg) || !Number.isInteger(ag) || hg < 0 || ag < 0) {
+      return toast('Cargá los goles de los dos equipos (números enteros).', 'err');
+    }
+    Object.assign(m, { homeGoals: hg, awayGoals: ag, status: 'finalizado' });
+    const preds = predsOf(m.id);
+    const top = preds.length ? Math.max(...preds.map((p) => predPoints(m, p))) : 0;
+    const winners = top > 0 ? preds.filter((p) => predPoints(m, p) === top).map((p) => p.name) : [];
+    commit(winners.length
+      ? `🏆 ${m.home} ${hg} - ${ag} ${m.away}. ${winners.length > 1 ? 'Ganan' : 'Gana'}: ${winners.join(', ')}`
+      : `Final: ${m.home} ${hg} - ${ag} ${m.away}. Nadie acertó.`, 'ok');
+  },
+  'delete-match': (el) => {
+    const m = match(el.dataset.id);
+    const n = m ? predsOf(m.id).length : 0;
+    if (!m || !confirm(`¿Eliminar ${m.home} vs ${m.away}${n ? ` y sus ${n} pronósticos` : ''}?`)) return;
+    state.matches = state.matches.filter((x) => x !== m);
+    state.predictions = state.predictions.filter((p) => p.matchId !== m.id);
+    commit('Partido eliminado.');
+  },
+  'delete-pred': (el) => {
+    const p = state.predictions.find((x) => x.id === el.dataset.id);
+    if (!p || !confirm(`¿Borrar el pronóstico de ${p.name}?`)) return;
+    state.predictions = state.predictions.filter((x) => x !== p);
+    commit();
   },
 
   fullscreen: () => {
@@ -617,6 +850,56 @@ $('#song-form').addEventListener('submit', (e) => {
 });
 
 $('#song-search').addEventListener('input', (e) => { ui.songQuery = e.target.value; renderMusica(); });
+
+/* ----- Formularios de Apuestas ----- */
+function defaultKickoff() {
+  // Próxima hora en punto, en formato de <input type="datetime-local">
+  const d = new Date(Date.now() + 60 * 60000);
+  d.setMinutes(0, 0, 0);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
+}
+$('#match-form').kickoff.value = defaultKickoff();
+
+$('#match-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const home = f.home.value.trim();
+  const away = f.away.value.trim();
+  const kickoff = new Date(f.kickoff.value).getTime();
+  if (!home || !away) return toast('Completá los dos equipos.', 'err');
+  if (norm(home) === norm(away)) return toast('Los equipos tienen que ser distintos.', 'err');
+  if (!Number.isFinite(kickoff)) return toast('Elegí fecha y hora del partido.', 'err');
+  state.matches.push({ id: uid(), home, away, kickoff, prize: f.prize.value.trim(), status: 'abierto', homeGoals: null, awayGoals: null });
+  f.home.value = ''; f.away.value = '';
+  f.kickoff.value = defaultKickoff();
+  commit(`⚽ Partido creado: ${home} vs ${away}. Ya se pueden cargar pronósticos.`, 'ok');
+});
+
+$('#pred-match').addEventListener('change', () => renderApuestas());
+
+$('#pred-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const m = match(f.match.value);
+  if (!m || m.status !== 'abierto') return toast('Ese partido ya no acepta pronósticos.', 'err');
+  const name = f.name.value.trim();
+  const home = Number(f.home.value), away = Number(f.away.value);
+  if (!name) return toast('Poné el nombre del cliente o la mesa.', 'err');
+  if (f.home.value === '' || f.away.value === '' || !Number.isInteger(home) || !Number.isInteger(away) || home < 0 || away < 0) {
+    return toast('Cargá los goles de los dos equipos (números enteros).', 'err');
+  }
+  const existing = state.predictions.find((p) => p.matchId === m.id && norm(p.name) === norm(name));
+  if (existing) {
+    Object.assign(existing, { home, away, ts: Date.now() });
+    commit(`✏️ Se actualizó el pronóstico de ${existing.name}: ${m.home} ${home} - ${away} ${m.away}`, 'ok');
+  } else {
+    state.predictions.push({ id: uid(), matchId: m.id, name, home, away, ts: Date.now() });
+    commit(`🎯 Pronóstico de ${name}: ${m.home} ${home} - ${away} ${m.away}`, 'ok');
+  }
+  f.name.value = ''; f.home.value = ''; f.away.value = '';
+  f.name.focus();
+});
 
 // Sincroniza entre pestañas (ej: caja en una pestaña y la bolsa proyectada en otra).
 window.addEventListener('storage', (e) => {

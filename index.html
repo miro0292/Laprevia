@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <script>
     // Links viejos del sistema (ej. /Laprevia/#bolsa en la tele del bar) siguen abriendo el sistema.
-    if (/^#(ventas|admin|bolsa|musica)$/.test(location.hash)) location.replace('sistema.html' + location.hash);
+    if (/^#(ventas|admin|bolsa|apuestas|musica)$/.test(location.hash)) location.replace('sistema.html' + location.hash);
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La Previa · Bar futbolero argentino en Bogotá</title>
@@ -43,6 +43,7 @@
           <li><a href="sistema.html#ventas"><span class="dd-icon" aria-hidden="true">🧾</span><span><b>Ventas</b><small>Caja y punto de venta</small></span></a></li>
           <li><a href="sistema.html#admin"><span class="dd-icon" aria-hidden="true">🛠️</span><span><b>Admin</b><small>Inventario y métricas</small></span></a></li>
           <li><a href="sistema.html#bolsa"><span class="dd-icon" aria-hidden="true">📈</span><span><b>Bolsa</b><small>Precios en vivo</small></span></a></li>
+          <li><a href="sistema.html#apuestas"><span class="dd-icon" aria-hidden="true">⚽</span><span><b>Apuestas</b><small>Polla y mejor/peor bebida</small></span></a></li>
           <li><a href="sistema.html#musica"><span class="dd-icon" aria-hidden="true">🎵</span><span><b>Música</b><small>Pedidos de temas</small></span></a></li>
         </ul>
       </div>
@@ -221,7 +222,7 @@
         <div class="feature">
           <div class="feature-icon" aria-hidden="true"><span class="flag"></span></div>
           <h3>La Albiceleste, siempre</h3>
-          <p>Cada partido de Argentina se vive de pie, con bombos, banderas y la promo de gol activada.</p>
+          <p>Cada partido de Argentina se vive de pie, con bombos, banderas y la promo de gol activada. Jugá la polla: acertá el resultado y ganate un trago.</p>
         </div>
         <div class="feature">
           <div class="feature-icon" aria-hidden="true">🏟️</div>

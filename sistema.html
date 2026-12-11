@@ -18,6 +18,7 @@
       <button class="tab" data-action="tab" data-tab="ventas">🧾 <span>Ventas</span></button>
       <button class="tab" data-action="tab" data-tab="admin">🛠️ <span>Admin</span></button>
       <button class="tab" data-action="tab" data-tab="bolsa">📈 <span>Bolsa</span></button>
+      <button class="tab" data-action="tab" data-tab="apuestas">⚽ <span>Apuestas</span></button>
       <button class="tab" data-action="tab" data-tab="musica">🎵 <span>Música</span></button>
     </nav>
     <div class="hdr-stats">
@@ -141,10 +142,72 @@
         <button class="btn ghost" data-action="fullscreen">⛶ Pantalla completa</button>
       </div>
       <div id="market-status"></div>
+      <div id="bolsa-podium"></div>
       <div class="board" id="board"></div>
       <div class="rank-layout">
         <div class="panel"><div class="panel-head"><h2>🔥 Más vendidos</h2></div><ol class="rank" id="rank-top"></ol></div>
         <div class="panel"><div class="panel-head"><h2>🧊 Menor demanda</h2></div><ol class="rank" id="rank-low"></ol></div>
+      </div>
+    </section>
+
+    <!-- ============ APUESTAS ============ -->
+    <section id="tab-apuestas" class="tab-panel" hidden>
+      <div class="bolsa-head">
+        <div>
+          <h2 class="bolsa-title">⚽ Apuestas</h2>
+          <p class="muted">La bolsa de la mejor y la peor bebida, y la polla futbolera de la noche.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>📈 Mejor y peor bebida</h2>
+          <span class="muted">Como en la bolsa: la más vendida sube, la menos vendida baja.</span>
+        </div>
+        <div id="apuestas-podium"></div>
+      </div>
+
+      <div class="apuestas-layout">
+        <div class="apuestas-side">
+          <div class="panel" id="panel-pred">
+            <div class="panel-head"><h2>🎯 Cargar pronóstico</h2></div>
+            <form id="pred-form" class="form" autocomplete="off">
+              <label>Partido<select name="match" id="pred-match"></select></label>
+              <label>Cliente o mesa<input name="name" required maxlength="40" placeholder="Ej: Mesa 4 o Juli"></label>
+              <div class="form-row">
+                <label><span id="pred-home-label">Goles local</span><input name="home" type="number" min="0" max="30" step="1" required inputmode="numeric"></label>
+                <label><span id="pred-away-label">Goles visitante</span><input name="away" type="number" min="0" max="30" step="1" required inputmode="numeric"></label>
+              </div>
+              <div class="form-actions"><button type="submit" class="btn primary" id="btn-pred">Guardar pronóstico</button></div>
+            </form>
+            <p class="hint">Si el mismo cliente vuelve a pronosticar el mismo partido, se actualiza su pronóstico.</p>
+          </div>
+
+          <div class="panel" id="panel-ranking">
+            <div class="panel-head"><h2>🏆 Ranking de la noche</h2></div>
+            <ol class="rank" id="polla-ranking"></ol>
+            <p class="hint">Resultado exacto: <b>3 puntos</b>. Acertar ganador o empate: <b>1 punto</b>.</p>
+          </div>
+
+          <div class="panel" id="panel-newmatch">
+            <div class="panel-head"><h2>➕ Nuevo partido</h2></div>
+            <form id="match-form" class="form" autocomplete="off">
+              <div class="form-row">
+                <label>Local<input name="home" required maxlength="30" placeholder="Argentina"></label>
+                <label>Visitante<input name="away" required maxlength="30" placeholder="Colombia"></label>
+              </div>
+              <label>Fecha y hora<input name="kickoff" type="datetime-local" required></label>
+              <label>Premio<input name="prize" maxlength="60" value="Un fernet con coca"></label>
+              <div class="form-actions"><button type="submit" class="btn primary">Crear partido</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-matches">
+          <div class="panel-head"><h2>Partidos</h2></div>
+          <div class="match-list" id="match-list"></div>
+          <p class="hint">Juego entre clientes <b>sin dinero</b>: se suman puntos y el premio es un trago de la casa. Cobrar por participar o apostar plata requiere autorización de Coljuegos.</p>
+        </div>
       </div>
     </section>
 
