@@ -41,7 +41,7 @@ h3 { margin: 0 0 .4rem; font-size: 1rem; }
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; flex-direction: column; line-height: 1.1; }
+.brand { display: flex; flex-direction: column; line-height: 1.1; text-decoration: none; }
 .brand-logo {
   font-weight: 900; letter-spacing: .12em; font-size: 1.25rem;
   background: linear-gradient(90deg, var(--celeste), #fff 50%, var(--celeste));

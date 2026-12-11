@@ -3,178 +3,313 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>La Previa · Bar & Bolsa de Tragos</title>
-  <meta name="description" content="Sistema interno de La Previa: caja, inventario, bolsa de tragos y pedidos musicales.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍸</text></svg>">
-  <link rel="stylesheet" href="styles.css">
+  <title>La Previa · Bar futbolero</title>
+  <meta name="description" content="La Previa, bar futbolero: fernet, choripán, cerveza tirada, cócteles y todos los partidos en pantalla gigante.">
+  <meta name="theme-color" content="#0b1d33">
+  <meta property="og:title" content="La Previa · Bar futbolero">
+  <meta property="og:description" content="Fernet, choripán, cerveza y cócteles. Todos los partidos en pantalla gigante.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="landing.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-logo">LA PREVIA</span>
-      <span class="brand-sub">Bar &amp; Bolsa de Tragos</span>
-    </div>
-    <nav class="tabs" aria-label="Secciones">
-      <button class="tab" data-action="tab" data-tab="ventas">🧾 <span>Ventas</span></button>
-      <button class="tab" data-action="tab" data-tab="admin">🛠️ <span>Admin</span></button>
-      <button class="tab" data-action="tab" data-tab="bolsa">📈 <span>Bolsa</span></button>
-      <button class="tab" data-action="tab" data-tab="musica">🎵 <span>Música</span></button>
+  <a class="skip" href="#promos">Saltar a las promos</a>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a class="logo" href="#inicio" aria-label="La Previa, inicio">
+      <span class="logo-ball" aria-hidden="true">⚽</span>
+      <span class="logo-text">LA PREVIA<small>Bar futbolero</small></span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="nav-links" aria-label="Secciones">
+      <a href="#promos">Promos</a>
+      <a href="#carta">Carta</a>
+      <a href="#partidos">Partidos</a>
+      <a href="#el-10">El rincón del 10</a>
+      <a href="#reservas" class="btn btn-sol btn-sm">Reservá</a>
     </nav>
-    <div class="hdr-stats">
-      <div class="hdr-stat"><small>Ingresos de la noche</small><strong id="hdr-total">$ 0</strong></div>
-      <div class="hdr-stat"><small>Hora</small><strong id="hdr-clock">--:--</strong></div>
-    </div>
   </header>
 
-  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
-
   <main>
-    <!-- ============ VENTAS ============ -->
-    <section id="tab-ventas" class="tab-panel" hidden>
-      <div class="ventas-layout">
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Punto de venta</h2>
-            <div class="chips" id="cat-filter"></div>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="inicio">
+      <div class="hero-stripes" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Bar futbolero · De la previa al tercer tiempo</p>
+          <h1>Acá se alienta<br><span>como en la cancha</span></h1>
+          <p class="lead">Fernet bien cargado, choripán a la parrilla, cerveza tirada y cócteles de autor. Todos los partidos en pantalla gigante. Vení con la camiseta puesta.</p>
+          <div class="hero-ctas">
+            <a href="#promos" class="btn btn-sol">Ver promos</a>
+            <a href="#reservas" class="btn btn-ghost">Reservá tu mesa</a>
           </div>
-          <div class="product-grid" id="product-grid"></div>
+          <ul class="hero-facts">
+            <li><b>📺</b> Pantallas gigantes</li>
+            <li><b>🔥</b> Parrilla al carbón</li>
+            <li><b>📈</b> Bolsa de tragos</li>
+          </ul>
         </div>
 
-        <aside class="panel cart">
-          <div class="panel-head"><h2>Orden actual</h2></div>
-          <div id="cart-items" class="cart-items"></div>
-          <div class="cart-total">
-            <span>Total</span>
-            <strong id="cart-total">$ 0</strong>
-          </div>
-          <div class="cart-actions">
-            <button class="btn ghost" data-action="clear-cart">Vaciar</button>
-            <button class="btn primary big" data-action="checkout" id="btn-checkout">Cobrar</button>
-          </div>
-          <p class="hint">Se cobra al precio de bolsa vigente al momento de la venta.</p>
-        </aside>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h2>Historial de la noche</h2>
-          <span class="muted" id="history-summary"></span>
-        </div>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>Hora</th><th>Ticket</th><th>Producto</th><th class="num">Cant.</th><th class="num">Precio unit.</th><th class="num">Subtotal</th></tr></thead>
-            <tbody id="history-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ ADMIN ============ -->
-    <section id="tab-admin" class="tab-panel" hidden>
-      <div class="metrics" id="metrics"></div>
-      <div id="low-stock"></div>
-
-      <div class="admin-layout">
-        <div class="panel">
-          <div class="panel-head"><h2 id="form-title">Nuevo producto</h2></div>
-          <form id="product-form" class="form" autocomplete="off">
-            <label>Nombre<input name="name" required maxlength="60" placeholder="Ej: Fernet con coca"></label>
-            <label>Categoría<select name="category" id="category-select"></select></label>
-            <div class="form-row">
-              <label>Precio base<input name="basePrice" type="number" min="0" step="100" required></label>
-              <label>Precio piso<input name="minPrice" type="number" min="0" step="100" required></label>
-            </div>
-            <div class="form-row">
-              <label>Stock actual<input name="stock" type="number" min="0" step="1" required></label>
-              <label>Stock mínimo<input name="minStock" type="number" min="0" step="1" required></label>
-            </div>
-            <div class="form-actions">
-              <button type="button" class="btn ghost" data-action="cancel-edit" id="btn-cancel-edit" hidden>Cancelar</button>
-              <button type="submit" class="btn primary" id="btn-save-product">Agregar producto</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head"><h2>Reglas de la bolsa</h2></div>
-          <form id="market-form" class="form">
-            <div class="form-row">
-              <label>Cada X % de cuota<input name="stepPct" type="number" min="0.1" step="0.1" required></label>
-              <label>El precio cambia $<input name="stepAmount" type="number" min="0" step="100" required></label>
-            </div>
-            <div class="form-row">
-              <label>Apertura (unidades vendidas)<input name="minVolume" type="number" min="0" step="1" required></label>
-              <label>Techo (× precio base)<input name="maxMultiplier" type="number" min="1" step="0.1" required></label>
-            </div>
-            <p class="hint">La cuota de cada producto se compara con su cuota "justa" (100% ÷ cantidad de productos). Por encima sube, por debajo baja hasta el piso.</p>
-            <div class="form-actions"><button type="submit" class="btn primary">Guardar reglas</button></div>
-          </form>
-          <div class="danger-zone">
-            <h3>Zona de reinicio</h3>
-            <p class="hint"><b>Reiniciar noche</b> borra ventas y canciones y vuelve los precios al base (el stock se mantiene). <b>Restaurar demo</b> vuelve todo al estado inicial de ejemplo.</p>
-            <div class="form-actions">
-              <button class="btn warn" data-action="reset-night">Reiniciar noche</button>
-              <button class="btn danger" data-action="reset-demo">Restaurar demo</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head"><h2>Inventario</h2><span class="muted" id="inventory-summary"></span></div>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>Producto</th><th>Categoría</th><th class="num">Base</th><th class="num">Piso</th><th class="num">Actual</th><th class="num">Stock</th><th>Estado</th><th class="actions-col">Acciones</th></tr></thead>
-            <tbody id="inventory-body"></tbody>
-          </table>
+        <div class="hero-art" aria-hidden="true">
+          <div class="sun"><div class="sun-rays"></div><div class="sun-core"></div></div>
+          <figure class="jersey-frame">
+            <svg class="jersey" viewBox="0 0 300 320" role="img">
+              <defs>
+                <pattern id="rayas" width="48" height="320" patternUnits="userSpaceOnUse">
+                  <rect width="24" height="320" fill="#74acdf"/>
+                  <rect x="24" width="24" height="320" fill="#ffffff"/>
+                </pattern>
+              </defs>
+              <path d="M92 18 L128 8 Q150 34 172 8 L208 18 L292 70 L262 134 L232 118 L232 304 L68 304 L68 118 L38 134 L8 70 Z" fill="url(#rayas)" stroke="#0b1d33" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M128 8 Q150 34 172 8" fill="none" stroke="#0b1d33" stroke-width="8" stroke-linecap="round"/>
+              <text x="150" y="222" text-anchor="middle" font-family="Bebas Neue, Impact, sans-serif" font-size="128" fill="#0b1d33">10</text>
+            </svg>
+            <img src="img/messi-hero.jpg" alt="" class="hero-photo" onerror="this.remove()">
+          </figure>
         </div>
       </div>
     </section>
 
-    <!-- ============ BOLSA ============ -->
-    <section id="tab-bolsa" class="tab-panel" hidden>
-      <div class="bolsa-head">
+    <!-- ============ TICKER ============ -->
+    <div class="ticker" aria-label="Promos destacadas">
+      <div class="ticker-track">
+        <span>2x1 en fernet hasta el pitazo inicial</span><i>★</i>
+        <span>Combo Tribuna: chori + pinta $ 8.500</span><i>★</i>
+        <span>Gol de la Selección = pintas a mitad de precio</span><i>★</i>
+        <span>Happy hour de cócteles de 19 a 21 h</span><i>★</i>
+        <span aria-hidden="true">2x1 en fernet hasta el pitazo inicial</span><i aria-hidden="true">★</i>
+        <span aria-hidden="true">Combo Tribuna: chori + pinta $ 8.500</span><i aria-hidden="true">★</i>
+        <span aria-hidden="true">Gol de la Selección = pintas a mitad de precio</span><i aria-hidden="true">★</i>
+        <span aria-hidden="true">Happy hour de cócteles de 19 a 21 h</span><i aria-hidden="true">★</i>
+      </div>
+    </div>
+
+    <!-- ============ PROMOS ============ -->
+    <section class="section" id="promos">
+      <div class="section-head">
+        <p class="eyebrow">Ofertas de la casa</p>
+        <h2>Promos para alentar con la garganta mojada</h2>
+      </div>
+      <div class="promo-grid">
+        <article class="promo" data-days="0,1,2,3,4,5,6">
+          <div class="promo-icon" aria-hidden="true">🥤</div>
+          <h3>La Previa</h3>
+          <p>2x1 en <b>fernet con coca</b> desde que abrimos hasta el pitazo inicial.</p>
+          <div class="promo-price"><span>2 por</span> $ 6.000</div>
+          <p class="promo-when">Todos los días · antes del partido</p>
+        </article>
+        <article class="promo featured" data-days="0,1,2,3,4,5,6">
+          <div class="promo-icon" aria-hidden="true">🌭🍺</div>
+          <h3>Combo Tribuna</h3>
+          <p><b>Choripán completo</b> con chimichurri y criolla + <b>pinta rubia</b>.</p>
+          <div class="promo-price"><s>$ 10.000</s> $ 8.500</div>
+          <p class="promo-when">Todos los días</p>
+        </article>
+        <article class="promo" data-days="5,6">
+          <div class="promo-icon" aria-hidden="true">🍻</div>
+          <h3>Balde Campeón</h3>
+          <p>6 latas de <b>cerveza</b> bien frías en balde con hielo, para compartir con la barra.</p>
+          <div class="promo-price"><s>$ 21.000</s> $ 18.000</div>
+          <p class="promo-when">Viernes y sábados</p>
+        </article>
+        <article class="promo" data-days="2,3,4">
+          <div class="promo-icon" aria-hidden="true">🍸</div>
+          <h3>Happy hour de cócteles</h3>
+          <p><b>Mojito, caipirinha o daiquiri</b> de frutilla a precio de entretiempo.</p>
+          <div class="promo-price"><span>c/u</span> $ 6.000</div>
+          <p class="promo-when">Martes a jueves · 19 a 21 h</p>
+        </article>
+        <article class="promo" data-days="0,1,2,3,4,5,6">
+          <div class="promo-icon" aria-hidden="true">🥤🌭</div>
+          <h3>Jarra + chori para dos</h3>
+          <p><b>Jarra de fernet</b> de 1 litro + <b>2 choripanes</b> clásicos.</p>
+          <div class="promo-price"><s>$ 24.000</s> $ 20.000</div>
+          <p class="promo-when">Todos los días</p>
+        </article>
+        <article class="promo goal">
+          <div class="promo-icon" aria-hidden="true">⚽</div>
+          <h3>¡Gol de la Selección!</h3>
+          <p>Cada gol de Argentina, la <b>próxima ronda de pintas</b> sale a mitad de precio.</p>
+          <div class="promo-price">50% OFF</div>
+          <p class="promo-when">Solo en partidos de la Selección</p>
+        </article>
+      </div>
+      <p class="fineprint">Promos no acumulables. Válidas en el salón, hasta agotar stock.</p>
+    </section>
+
+    <!-- ============ CARTA ============ -->
+    <section class="section section-alt" id="carta">
+      <div class="section-head">
+        <p class="eyebrow">La carta</p>
+        <h2>Lo que se pide en la tribuna</h2>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-col">
+          <h3><span aria-hidden="true">🥤</span> Fernet</h3>
+          <ul>
+            <li><span>Fernet con coca</span><b>$ 6.000</b></li>
+            <li><span>Fernet 70/30 bien cargado</span><b>$ 7.000</b></li>
+            <li><span>Jarra de fernet (1 L)</span><b>$ 15.000</b></li>
+          </ul>
+        </div>
+        <div class="menu-col">
+          <h3><span aria-hidden="true">🌭</span> Choripán y parrilla</h3>
+          <ul>
+            <li><span>Choripán clásico con chimichurri</span><b>$ 4.500</b></li>
+            <li><span>Choripán completo (chimi + criolla)</span><b>$ 5.500</b></li>
+            <li><span>Bondipán de bondiola</span><b>$ 6.500</b></li>
+            <li><span>Papas fritas para compartir</span><b>$ 5.000</b></li>
+          </ul>
+        </div>
+        <div class="menu-col">
+          <h3><span aria-hidden="true">🍺</span> Cerveza</h3>
+          <ul>
+            <li><span>Pinta rubia</span><b>$ 4.500</b></li>
+            <li><span>Pinta roja</span><b>$ 5.000</b></li>
+            <li><span>Pinta IPA</span><b>$ 5.500</b></li>
+            <li><span>Lata</span><b>$ 3.500</b></li>
+          </ul>
+        </div>
+        <div class="menu-col">
+          <h3><span aria-hidden="true">🍸</span> Cócteles</h3>
+          <ul>
+            <li><span>Campari con naranja</span><b>$ 6.500</b></li>
+            <li><span>Gin tonic</span><b>$ 7.000</b></li>
+            <li><span>Caipirinha</span><b>$ 7.500</b></li>
+            <li><span>Mojito</span><b>$ 8.000</b></li>
+            <li><span>Daiquiri de frutilla</span><b>$ 8.000</b></li>
+          </ul>
+        </div>
+      </div>
+      <div class="bolsa-callout">
+        <div class="bolsa-icon" aria-hidden="true">📈</div>
         <div>
-          <h2 class="bolsa-title">📈 Bolsa de Tragos</h2>
-          <p class="muted" id="market-rule"></p>
+          <h3>Bolsa de tragos</h3>
+          <p>En la barra, los tragos cotizan como en la bolsa: lo que más se pide sube y lo que nadie pide baja. Mirá la pantalla y comprá en baja.</p>
         </div>
-        <button class="btn ghost" data-action="fullscreen">⛶ Pantalla completa</button>
       </div>
-      <div id="market-status"></div>
-      <div class="board" id="board"></div>
-      <div class="rank-layout">
-        <div class="panel"><div class="panel-head"><h2>🔥 Más vendidos</h2></div><ol class="rank" id="rank-top"></ol></div>
-        <div class="panel"><div class="panel-head"><h2>🧊 Menor demanda</h2></div><ol class="rank" id="rank-low"></ol></div>
+      <p class="fineprint">Precios de referencia en pesos argentinos. Los tragos de la barra pueden variar según la Bolsa de tragos.</p>
+    </section>
+
+    <!-- ============ PARTIDOS ============ -->
+    <section class="section" id="partidos">
+      <div class="section-head">
+        <p class="eyebrow">Pantalla gigante</p>
+        <h2>Todos los partidos, con sonido de cancha</h2>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon" aria-hidden="true"><span class="flag"></span></div>
+          <h3>La Selección, siempre</h3>
+          <p>Cada partido de Argentina se vive de pie, con bombos, banderas y la promo de gol activada.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon" aria-hidden="true">🏟️</div>
+          <h3>Fútbol local e internacional</h3>
+          <ul class="chips">
+            <li>Liga Profesional</li><li>Copa Libertadores</li><li>Copa Sudamericana</li><li>Champions League</li><li>Premier League</li><li>LaLiga</li>
+          </ul>
+        </div>
+        <div class="feature">
+          <div class="feature-icon" aria-hidden="true">👥</div>
+          <h3>Venite con la barra</h3>
+          <p>Reservamos mesas para grupos y festejos. Avisanos qué partido querés ver y te guardamos el lugar.</p>
+        </div>
       </div>
     </section>
 
-    <!-- ============ MÚSICA ============ -->
-    <section id="tab-musica" class="tab-panel" hidden>
-      <div class="music-layout">
-        <div class="panel">
-          <div class="panel-head"><h2>Pedí tu tema</h2></div>
-          <form id="song-form" class="form" autocomplete="off">
-            <label>Canción<input name="title" required maxlength="80" placeholder="Título"></label>
-            <label>Artista<input name="artist" required maxlength="80" placeholder="Artista o banda"></label>
-            <label>Pedido por <span class="muted">(opcional)</span><input name="by" maxlength="40" placeholder="Nombre o mesa"></label>
-            <div class="form-actions"><button type="submit" class="btn primary">Sumar a la cola</button></div>
-          </form>
-          <p class="hint">Si el tema ya está en la cola, se le suma un voto.</p>
-        </div>
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Cola de la noche</h2>
-            <input type="search" id="song-search" class="search" placeholder="🔎 Buscar en la cola…">
+    <!-- ============ EL RINCÓN DEL 10 ============ -->
+    <section class="section section-stripes" id="el-10">
+      <div class="section-head">
+        <p class="eyebrow">El rincón del 10</p>
+        <h2>Un homenaje de hinchas al más grande</h2>
+      </div>
+      <div class="gallery">
+        <figure class="photo">
+          <div class="photo-fallback fb-jersey" aria-hidden="true"><span>10</span></div>
+          <img src="img/messi-1.jpg" alt="Lionel Messi con la camiseta de la Selección" loading="lazy" onerror="this.remove()">
+          <figcaption>El 10</figcaption>
+        </figure>
+        <figure class="photo">
+          <div class="photo-fallback fb-sun" aria-hidden="true"><div class="sun small"><div class="sun-rays"></div><div class="sun-core"></div></div></div>
+          <img src="img/messi-2.jpg" alt="Lionel Messi festejando con la Selección" loading="lazy" onerror="this.remove()">
+          <figcaption>Qatar 2022</figcaption>
+        </figure>
+        <figure class="photo">
+          <div class="photo-fallback fb-star" aria-hidden="true"><span>★</span></div>
+          <img src="img/messi-3.jpg" alt="Lionel Messi levantando un trofeo" loading="lazy" onerror="this.remove()">
+          <figcaption>Campeones del mundo</figcaption>
+        </figure>
+        <figure class="photo">
+          <div class="photo-fallback fb-ball" aria-hidden="true"><span>⚽</span></div>
+          <img src="img/messi-4.jpg" alt="Lionel Messi en acción" loading="lazy" onerror="this.remove()">
+          <figcaption>Gracias, Leo</figcaption>
+        </figure>
+      </div>
+      <blockquote class="quote">
+        <p>18 de diciembre de 2022.<br>El día que tocamos el cielo.</p>
+      </blockquote>
+    </section>
+
+    <!-- ============ RESERVAS ============ -->
+    <section class="section section-alt" id="reservas">
+      <div class="section-head">
+        <p class="eyebrow">Reservas</p>
+        <h2>Guardate la mejor mesa para el próximo partido</h2>
+      </div>
+      <div class="reserve-grid">
+        <form class="reserve-form" id="reserve-form" autocomplete="on">
+          <label>Nombre<input name="nombre" required maxlength="60" placeholder="¿A nombre de quién?"></label>
+          <div class="row">
+            <label>Personas<input name="personas" type="number" min="1" max="40" value="4" required></label>
+            <label>Fecha<input name="fecha" type="date" required></label>
           </div>
-          <ol class="song-list" id="song-queue"></ol>
-          <h3 class="subhead">Ya sonaron</h3>
-          <ol class="song-list played" id="song-played"></ol>
+          <label>¿Qué partido vienen a ver? <span class="opt">(opcional)</span><input name="partido" maxlength="80" placeholder="Ej: Argentina vs. …"></label>
+          <button type="submit" class="btn btn-sol btn-block">Reservar por WhatsApp</button>
+          <p class="form-note">Se abre WhatsApp con tu reserva lista para enviar. Te confirmamos por ahí.</p>
+        </form>
+
+        <div class="info-card">
+          <div class="info-item">
+            <span class="info-icon" aria-hidden="true">📍</span>
+            <div><small>Dirección</small><p data-config="direccion"></p>
+              <a data-config-href="maps" target="_blank" rel="noopener">Cómo llegar →</a></div>
+          </div>
+          <div class="info-item">
+            <span class="info-icon" aria-hidden="true">🕗</span>
+            <div><small>Horarios</small><p data-config="horarios"></p></div>
+          </div>
+          <div class="info-item">
+            <span class="info-icon" aria-hidden="true">💬</span>
+            <div><small>WhatsApp</small><p><a data-config-href="whatsapp" data-config="whatsappTexto" target="_blank" rel="noopener"></a></p></div>
+          </div>
+          <div class="info-item">
+            <span class="info-icon" aria-hidden="true">📸</span>
+            <div><small>Instagram</small><p><a data-config-href="instagram" data-config="instagramTexto" target="_blank" rel="noopener"></a></p></div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <footer class="footer">
+    <div class="footer-top">
+      <span class="logo-text">LA PREVIA<small>Bar futbolero</small></span>
+      <nav aria-label="Pie de página">
+        <a href="#promos">Promos</a><a href="#carta">Carta</a><a href="#reservas">Reservas</a>
+        <a href="sistema.html" class="staff">Acceso staff →</a>
+      </nav>
+    </div>
+    <p class="legal"><b>Beber con moderación. Prohibida la venta de bebidas alcohólicas a menores de 18 años.</b></p>
+    <p class="legal">Homenaje de hinchas. Sin vínculo oficial con Lionel Messi ni con la AFA. Las imágenes pertenecen a sus respectivos autores.</p>
+    <p class="legal">© <span id="year"></span> La Previa</p>
+  </footer>
+
+  <script src="landing.js"></script>
 </body>
 </html>

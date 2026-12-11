@@ -1,8 +1,30 @@
-# 🇦🇷 La Previa — Sistema Interno de Bar & Bolsa de Tragos
+# 🇦🇷 La Previa — Bar futbolero & Sistema Interno
 
-Aplicación web interna diseñada para la gestión operativa de **La Previa**, integrando punto de venta, control de inventario en tiempo real, un motor de precios dinámicos estilo bolsa de valores y una estación interactiva de pedidos musicales.
+Sitio de **La Previa** con dos partes:
 
-**🔗 Demo en vivo:** https://miro0292.github.io/Laprevia/
+| Página | Para quién | Link |
+|---|---|---|
+| **Página inicial** (`index.html`) | Clientes: promos, carta, partidos, rincón del 10 y reservas por WhatsApp | https://miro0292.github.io/Laprevia/ |
+| **Sistema interno** (`sistema.html`) | Staff: caja, inventario, bolsa de tragos y pedidos musicales | https://miro0292.github.io/Laprevia/sistema.html |
+
+## ⚽ Página inicial (bar futbolero)
+
+- Portada con temática argentina (celeste y blanco, Sol de Mayo, camiseta 10), cinta de promos y menú adaptado a celular.
+- **Promos** de fernet, choripán, cerveza y cócteles. Las que valen solo algunos días muestran la etiqueta **HOY** automáticamente.
+- **Carta** por categorías, **partidos** que se pasan y explicación de la **bolsa de tragos**.
+- **El rincón del 10**: galería homenaje con lugares para fotos (ver [`img/LEEME.md`](img/LEEME.md)). Sin fotos, muestra ilustraciones.
+- **Reservas por WhatsApp**: el formulario arma el mensaje y abre WhatsApp, sin servidor.
+
+### Personalizar
+- **Datos del bar** (WhatsApp, Instagram, dirección, horarios): al principio de `landing.js`, en `CONFIG`.
+- **Promos, precios y textos**: directamente en `index.html`.
+- **Fotos**: copiarlas en `img/` con los nombres indicados en [`img/LEEME.md`](img/LEEME.md). Usá solo fotos propias o con licencia.
+
+---
+
+# 🛠️ Sistema Interno de Bar & Bolsa de Tragos
+
+Aplicación web interna diseñada para la gestión operativa de **La Previa**, integrando punto de venta, control de inventario en tiempo real, un motor de precios dinámicos estilo bolsa de valores y una estación interactiva de pedidos musicales. Se abre desde **Acceso staff** en el pie de la página inicial.
 
 ## ✨ Características Principales
 
@@ -32,13 +54,13 @@ Aplicación web interna diseñada para la gestión operativa de **La Previa**, i
 ---
 
 ## 🛠️ Arquitectura y Persistencia
-- **100% Frontend Estático:** `index.html`, `styles.css` y `app.js`, sin dependencias ni build. Compatible de forma nativa con **GitHub Pages**.
+- **100% Frontend Estático:** página inicial (`index.html`, `landing.css`, `landing.js`) y sistema interno (`sistema.html`, `styles.css`, `app.js`), sin dependencias ni build. Compatible de forma nativa con **GitHub Pages**.
 - **Persistencia Local:** Todos los datos (inventario, historial de ventas, precios fluctuantes y lista de canciones) se guardan automáticamente en el `localStorage` del navegador.
 - **Sincronización entre pestañas:** si la caja y la bolsa están abiertas en pestañas distintas **del mismo navegador**, la bolsa se actualiza sola con cada venta.
 
 > ⚠️ Como los datos viven en el navegador, cada dispositivo tiene su propia copia: una venta hecha en la compu de la caja no aparece en el celular de otra persona. Borrar los datos del navegador borra la noche.
 
-Para probarlo localmente, abrí `index.html` con doble clic.
+Para probarlo localmente, abrí `index.html` (página inicial) o `sistema.html` (sistema interno) con doble clic.
 
 ---
 

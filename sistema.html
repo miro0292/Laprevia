@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Previa · Bar & Bolsa de Tragos</title>
+  <meta name="description" content="Sistema interno de La Previa: caja, inventario, bolsa de tragos y pedidos musicales.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍸</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" title="Ir a la página del bar">
+      <span class="brand-logo">LA PREVIA</span>
+      <span class="brand-sub">Bar &amp; Bolsa de Tragos</span>
+    </a>
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab" data-action="tab" data-tab="ventas">🧾 <span>Ventas</span></button>
+      <button class="tab" data-action="tab" data-tab="admin">🛠️ <span>Admin</span></button>
+      <button class="tab" data-action="tab" data-tab="bolsa">📈 <span>Bolsa</span></button>
+      <button class="tab" data-action="tab" data-tab="musica">🎵 <span>Música</span></button>
+    </nav>
+    <div class="hdr-stats">
+      <div class="hdr-stat"><small>Ingresos de la noche</small><strong id="hdr-total">$ 0</strong></div>
+      <div class="hdr-stat"><small>Hora</small><strong id="hdr-clock">--:--</strong></div>
+    </div>
+  </header>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+
+  <main>
+    <!-- ============ VENTAS ============ -->
+    <section id="tab-ventas" class="tab-panel" hidden>
+      <div class="ventas-layout">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Punto de venta</h2>
+            <div class="chips" id="cat-filter"></div>
+          </div>
+          <div class="product-grid" id="product-grid"></div>
+        </div>
+
+        <aside class="panel cart">
+          <div class="panel-head"><h2>Orden actual</h2></div>
+          <div id="cart-items" class="cart-items"></div>
+          <div class="cart-total">
+            <span>Total</span>
+            <strong id="cart-total">$ 0</strong>
+          </div>
+          <div class="cart-actions">
+            <button class="btn ghost" data-action="clear-cart">Vaciar</button>
+            <button class="btn primary big" data-action="checkout" id="btn-checkout">Cobrar</button>
+          </div>
+          <p class="hint">Se cobra al precio de bolsa vigente al momento de la venta.</p>
+        </aside>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Historial de la noche</h2>
+          <span class="muted" id="history-summary"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Hora</th><th>Ticket</th><th>Producto</th><th class="num">Cant.</th><th class="num">Precio unit.</th><th class="num">Subtotal</th></tr></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ADMIN ============ -->
+    <section id="tab-admin" class="tab-panel" hidden>
+      <div class="metrics" id="metrics"></div>
+      <div id="low-stock"></div>
+
+      <div class="admin-layout">
+        <div class="panel">
+          <div class="panel-head"><h2 id="form-title">Nuevo producto</h2></div>
+          <form id="product-form" class="form" autocomplete="off">
+            <label>Nombre<input name="name" required maxlength="60" placeholder="Ej: Fernet con coca"></label>
+            <label>Categoría<select name="category" id="category-select"></select></label>
+            <div class="form-row">
+              <label>Precio base<input name="basePrice" type="number" min="0" step="100" required></label>
+              <label>Precio piso<input name="minPrice" type="number" min="0" step="100" required></label>
+            </div>
+            <div class="form-row">
+              <label>Stock actual<input name="stock" type="number" min="0" step="1" required></label>
+              <label>Stock mínimo<input name="minStock" type="number" min="0" step="1" required></label>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn ghost" data-action="cancel-edit" id="btn-cancel-edit" hidden>Cancelar</button>
+              <button type="submit" class="btn primary" id="btn-save-product">Agregar producto</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Reglas de la bolsa</h2></div>
+          <form id="market-form" class="form">
+            <div class="form-row">
+              <label>Cada X % de cuota<input name="stepPct" type="number" min="0.1" step="0.1" required></label>
+              <label>El precio cambia $<input name="stepAmount" type="number" min="0" step="100" required></label>
+            </div>
+            <div class="form-row">
+              <label>Apertura (unidades vendidas)<input name="minVolume" type="number" min="0" step="1" required></label>
+              <label>Techo (× precio base)<input name="maxMultiplier" type="number" min="1" step="0.1" required></label>
+            </div>
+            <p class="hint">La cuota de cada producto se compara con su cuota "justa" (100% ÷ cantidad de productos). Por encima sube, por debajo baja hasta el piso.</p>
+            <div class="form-actions"><button type="submit" class="btn primary">Guardar reglas</button></div>
+          </form>
+          <div class="danger-zone">
+            <h3>Zona de reinicio</h3>
+            <p class="hint"><b>Reiniciar noche</b> borra ventas y canciones y vuelve los precios al base (el stock se mantiene). <b>Restaurar demo</b> vuelve todo al estado inicial de ejemplo.</p>
+            <div class="form-actions">
+              <button class="btn warn" data-action="reset-night">Reiniciar noche</button>
+              <button class="btn danger" data-action="reset-demo">Restaurar demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Inventario</h2><span class="muted" id="inventory-summary"></span></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Producto</th><th>Categoría</th><th class="num">Base</th><th class="num">Piso</th><th class="num">Actual</th><th class="num">Stock</th><th>Estado</th><th class="actions-col">Acciones</th></tr></thead>
+            <tbody id="inventory-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BOLSA ============ -->
+    <section id="tab-bolsa" class="tab-panel" hidden>
+      <div class="bolsa-head">
+        <div>
+          <h2 class="bolsa-title">📈 Bolsa de Tragos</h2>
+          <p class="muted" id="market-rule"></p>
+        </div>
+        <button class="btn ghost" data-action="fullscreen">⛶ Pantalla completa</button>
+      </div>
+      <div id="market-status"></div>
+      <div class="board" id="board"></div>
+      <div class="rank-layout">
+        <div class="panel"><div class="panel-head"><h2>🔥 Más vendidos</h2></div><ol class="rank" id="rank-top"></ol></div>
+        <div class="panel"><div class="panel-head"><h2>🧊 Menor demanda</h2></div><ol class="rank" id="rank-low"></ol></div>
+      </div>
+    </section>
+
+    <!-- ============ MÚSICA ============ -->
+    <section id="tab-musica" class="tab-panel" hidden>
+      <div class="music-layout">
+        <div class="panel">
+          <div class="panel-head"><h2>Pedí tu tema</h2></div>
+          <form id="song-form" class="form" autocomplete="off">
+            <label>Canción<input name="title" required maxlength="80" placeholder="Título"></label>
+            <label>Artista<input name="artist" required maxlength="80" placeholder="Artista o banda"></label>
+            <label>Pedido por <span class="muted">(opcional)</span><input name="by" maxlength="40" placeholder="Nombre o mesa"></label>
+            <div class="form-actions"><button type="submit" class="btn primary">Sumar a la cola</button></div>
+          </form>
+          <p class="hint">Si el tema ya está en la cola, se le suma un voto.</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Cola de la noche</h2>
+            <input type="search" id="song-search" class="search" placeholder="🔎 Buscar en la cola…">
+          </div>
+          <ol class="song-list" id="song-queue"></ol>
+          <h3 class="subhead">Ya sonaron</h3>
+          <ol class="song-list played" id="song-played"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
