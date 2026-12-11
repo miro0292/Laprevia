@@ -2,11 +2,15 @@
 <html lang="es-AR">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Links viejos del sistema (ej. /Laprevia/#bolsa en la tele del bar) siguen abriendo el sistema.
+    if (/^#(ventas|admin|bolsa|musica)$/.test(location.hash)) location.replace('sistema.html' + location.hash);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>La Previa · Bar futbolero</title>
-  <meta name="description" content="La Previa, bar futbolero: fernet, choripán, cerveza tirada, cócteles y todos los partidos en pantalla gigante.">
-  <meta name="theme-color" content="#0b1d33">
-  <meta property="og:title" content="La Previa · Bar futbolero">
+  <title>La Previa · Bar futbolero argentino en Bogotá</title>
+  <meta name="description" content="La Previa, bar futbolero argentino en Teusaquillo, Bogotá: fernet, choripán, cerveza tirada, cócteles y todos los partidos en pantalla gigante.">
+  <meta name="theme-color" content="#74acdf">
+  <meta property="og:title" content="La Previa · Bar futbolero argentino en Bogotá">
   <meta property="og:description" content="Fernet, choripán, cerveza y cócteles. Todos los partidos en pantalla gigante.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,6 +35,17 @@
       <a href="#carta">Carta</a>
       <a href="#partidos">Partidos</a>
       <a href="#el-10">El rincón del 10</a>
+      <div class="dropdown" id="sys-dropdown">
+        <button class="dropdown-toggle" id="sys-toggle" type="button" aria-expanded="false" aria-controls="sys-menu">
+          Sistema <span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <ul class="dropdown-menu" id="sys-menu">
+          <li><a href="sistema.html#ventas"><span class="dd-icon" aria-hidden="true">🧾</span><span><b>Ventas</b><small>Caja y punto de venta</small></span></a></li>
+          <li><a href="sistema.html#admin"><span class="dd-icon" aria-hidden="true">🛠️</span><span><b>Admin</b><small>Inventario y métricas</small></span></a></li>
+          <li><a href="sistema.html#bolsa"><span class="dd-icon" aria-hidden="true">📈</span><span><b>Bolsa</b><small>Precios en vivo</small></span></a></li>
+          <li><a href="sistema.html#musica"><span class="dd-icon" aria-hidden="true">🎵</span><span><b>Música</b><small>Pedidos de temas</small></span></a></li>
+        </ul>
+      </div>
       <a href="#reservas" class="btn btn-sol btn-sm">Reservá</a>
     </nav>
   </header>
@@ -38,10 +53,9 @@
   <main>
     <!-- ============ HERO ============ -->
     <section class="hero" id="inicio">
-      <div class="hero-stripes" aria-hidden="true"></div>
       <div class="hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow">Bar futbolero · De la previa al tercer tiempo</p>
+          <p class="eyebrow">Bar futbolero argentino · Teusaquillo, Bogotá</p>
           <h1>Acá se alienta<br><span>como en la cancha</span></h1>
           <p class="lead">Fernet bien cargado, choripán a la parrilla, cerveza tirada y cócteles de autor. Todos los partidos en pantalla gigante. Vení con la camiseta puesta.</p>
           <div class="hero-ctas">
@@ -49,9 +63,9 @@
             <a href="#reservas" class="btn btn-ghost">Reservá tu mesa</a>
           </div>
           <ul class="hero-facts">
-            <li><b>📺</b> Pantallas gigantes</li>
-            <li><b>🔥</b> Parrilla al carbón</li>
-            <li><b>📈</b> Bolsa de tragos</li>
+            <li><span aria-hidden="true">📺</span> Pantallas gigantes</li>
+            <li><span aria-hidden="true">🔥</span> Parrilla al carbón</li>
+            <li><span aria-hidden="true">📈</span> Bolsa de tragos</li>
           </ul>
         </div>
 
@@ -76,16 +90,15 @@
     </section>
 
     <!-- ============ TICKER ============ -->
-    <div class="ticker" aria-label="Promos destacadas">
-      <div class="ticker-track">
-        <span>2x1 en fernet hasta el pitazo inicial</span><i>★</i>
-        <span>Combo Tribuna: chori + pinta $ 8.500</span><i>★</i>
-        <span>Gol de la Selección = pintas a mitad de precio</span><i>★</i>
-        <span>Happy hour de cócteles de 19 a 21 h</span><i>★</i>
-        <span aria-hidden="true">2x1 en fernet hasta el pitazo inicial</span><i aria-hidden="true">★</i>
-        <span aria-hidden="true">Combo Tribuna: chori + pinta $ 8.500</span><i aria-hidden="true">★</i>
-        <span aria-hidden="true">Gol de la Selección = pintas a mitad de precio</span><i aria-hidden="true">★</i>
-        <span aria-hidden="true">Happy hour de cócteles de 19 a 21 h</span><i aria-hidden="true">★</i>
+    <!-- landing.js duplica el grupo para que el loop no deje huecos en pantallas anchas -->
+    <div class="ticker" role="region" aria-label="Promos destacadas">
+      <div class="ticker-track" id="ticker-track">
+        <div class="ticker-group">
+          <span>2x1 en fernet con coca hasta el pitazo inicial</span><i aria-hidden="true">★</i>
+          <span>Combo Tribuna: choripán completo + pinta rubia $ 8.500</span><i aria-hidden="true">★</i>
+          <span>Gol de Argentina: la próxima ronda de pintas a mitad de precio</span><i aria-hidden="true">★</i>
+          <span>Happy hour de cócteles: martes a jueves de 19 a 21 h</span><i aria-hidden="true">★</i>
+        </div>
       </div>
     </div>
 
@@ -99,7 +112,7 @@
         <article class="promo" data-days="0,1,2,3,4,5,6">
           <div class="promo-icon" aria-hidden="true">🥤</div>
           <h3>La Previa</h3>
-          <p>2x1 en <b>fernet con coca</b> desde que abrimos hasta el pitazo inicial.</p>
+          <p>2x1 en <b>fernet con coca</b> desde que abrimos hasta el pitazo inicial (o hasta las 21 h si no hay partido).</p>
           <div class="promo-price"><span>2 por</span> $ 6.000</div>
           <p class="promo-when">Todos los días · antes del partido</p>
         </article>
@@ -107,14 +120,14 @@
           <div class="promo-icon" aria-hidden="true">🌭🍺</div>
           <h3>Combo Tribuna</h3>
           <p><b>Choripán completo</b> con chimichurri y criolla + <b>pinta rubia</b>.</p>
-          <div class="promo-price"><s>$ 10.000</s> $ 8.500</div>
+          <div class="promo-price">$ 8.500</div>
           <p class="promo-when">Todos los días</p>
         </article>
         <article class="promo" data-days="5,6">
           <div class="promo-icon" aria-hidden="true">🍻</div>
           <h3>Balde Campeón</h3>
           <p>6 latas de <b>cerveza</b> bien frías en balde con hielo, para compartir con la barra.</p>
-          <div class="promo-price"><s>$ 21.000</s> $ 18.000</div>
+          <div class="promo-price">$ 18.000</div>
           <p class="promo-when">Viernes y sábados</p>
         </article>
         <article class="promo" data-days="2,3,4">
@@ -128,18 +141,19 @@
           <div class="promo-icon" aria-hidden="true">🥤🌭</div>
           <h3>Jarra + chori para dos</h3>
           <p><b>Jarra de fernet</b> de 1 litro + <b>2 choripanes</b> clásicos.</p>
-          <div class="promo-price"><s>$ 24.000</s> $ 20.000</div>
+          <div class="promo-price">$ 20.000</div>
           <p class="promo-when">Todos los días</p>
         </article>
         <article class="promo goal">
           <div class="promo-icon" aria-hidden="true">⚽</div>
-          <h3>¡Gol de la Selección!</h3>
+          <h3>¡Gol de Argentina!</h3>
           <p>Cada gol de Argentina, la <b>próxima ronda de pintas</b> sale a mitad de precio.</p>
           <div class="promo-price">50% OFF</div>
-          <p class="promo-when">Solo en partidos de la Selección</p>
+          <p class="promo-when">Solo en partidos de la Selección Argentina</p>
         </article>
       </div>
-      <p class="fineprint">Promos no acumulables. Válidas en el salón, hasta agotar stock.</p>
+      <p class="fineprint">Las promos tienen precio fijo y no dependen de la Bolsa de tragos: si en la pantalla del bar el trago está más barato, pagás el precio de la pantalla. Promos no acumulables, válidas en el salón.</p>
+      <p class="legend-alcohol">El exceso de alcohol es perjudicial para la salud. Prohíbase el expendio de bebidas embriagantes a menores de edad.</p>
     </section>
 
     <!-- ============ CARTA ============ -->
@@ -193,7 +207,8 @@
           <p>En la barra, los tragos cotizan como en la bolsa: lo que más se pide sube y lo que nadie pide baja. Mirá la pantalla y comprá en baja.</p>
         </div>
       </div>
-      <p class="fineprint">Precios de referencia en pesos argentinos. Los tragos de la barra pueden variar según la Bolsa de tragos.</p>
+      <p class="fineprint">Precios base. En la barra, los tragos y cervezas cotizan en la Bolsa de tragos: según lo que se pida, pueden bajar hasta un 30% o subir hasta el doble del precio base. El precio vigente es el de la pantalla del bar. La comida tiene precio fijo.</p>
+      <p class="legend-alcohol">El exceso de alcohol es perjudicial para la salud. Prohíbase el expendio de bebidas embriagantes a menores de edad.</p>
     </section>
 
     <!-- ============ PARTIDOS ============ -->
@@ -205,14 +220,14 @@
       <div class="features">
         <div class="feature">
           <div class="feature-icon" aria-hidden="true"><span class="flag"></span></div>
-          <h3>La Selección, siempre</h3>
+          <h3>La Albiceleste, siempre</h3>
           <p>Cada partido de Argentina se vive de pie, con bombos, banderas y la promo de gol activada.</p>
         </div>
         <div class="feature">
           <div class="feature-icon" aria-hidden="true">🏟️</div>
           <h3>Fútbol local e internacional</h3>
           <ul class="chips">
-            <li>Liga Profesional</li><li>Copa Libertadores</li><li>Copa Sudamericana</li><li>Champions League</li><li>Premier League</li><li>LaLiga</li>
+            <li>Liga colombiana</li><li>Liga argentina</li><li>Copa Libertadores</li><li>Copa Sudamericana</li><li>Champions League</li><li>Premier League</li><li>LaLiga</li>
           </ul>
         </div>
         <div class="feature">
@@ -243,7 +258,7 @@
         <figure class="photo">
           <div class="photo-fallback fb-star" aria-hidden="true"><span>★</span></div>
           <img src="img/messi-3.jpg" alt="Lionel Messi levantando un trofeo" loading="lazy" onerror="this.remove()">
-          <figcaption>Campeones del mundo</figcaption>
+          <figcaption>Campeones del mundo 2022</figcaption>
         </figure>
         <figure class="photo">
           <div class="photo-fallback fb-ball" aria-hidden="true"><span>⚽</span></div>
@@ -297,6 +312,7 @@
     </section>
   </main>
 
+  <div class="flag-band" aria-hidden="true"><div class="sun tiny"><div class="sun-rays"></div><div class="sun-core"></div></div></div>
   <footer class="footer">
     <div class="footer-top">
       <span class="logo-text">LA PREVIA<small>Bar futbolero</small></span>
@@ -305,8 +321,8 @@
         <a href="sistema.html" class="staff">Acceso staff →</a>
       </nav>
     </div>
-    <p class="legal"><b>Beber con moderación. Prohibida la venta de bebidas alcohólicas a menores de 18 años.</b></p>
-    <p class="legal">Homenaje de hinchas. Sin vínculo oficial con Lionel Messi ni con la AFA. Las imágenes pertenecen a sus respectivos autores.</p>
+    <p class="legal"><b>El exceso de alcohol es perjudicial para la salud. Prohíbase el expendio de bebidas embriagantes a menores de edad.</b></p>
+    <p class="legal">Homenaje de hinchas. Sin vínculo oficial con Lionel Messi ni con la AFA.</p>
     <p class="legal">© <span id="year"></span> La Previa</p>
   </footer>
 

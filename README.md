@@ -9,7 +9,8 @@ Sitio de **La Previa** con dos partes:
 
 ## ⚽ Página inicial (bar futbolero)
 
-- Portada con temática argentina (celeste y blanco, Sol de Mayo, camiseta 10), cinta de promos y menú adaptado a celular.
+- Portada **modo bandera argentina** (franjas celeste y blanca, Sol de Mayo, camiseta 10), cinta de promos y menú adaptado a celular.
+- Menú desplegable **Sistema** en la barra de arriba con acceso directo a **Ventas, Admin, Bolsa y Música**. Los links viejos tipo `/Laprevia/#bolsa` redirigen solos al sistema.
 - **Promos** de fernet, choripán, cerveza y cócteles. Las que valen solo algunos días muestran la etiqueta **HOY** automáticamente.
 - **Carta** por categorías, **partidos** que se pasan y explicación de la **bolsa de tragos**.
 - **El rincón del 10**: galería homenaje con lugares para fotos (ver [`img/LEEME.md`](img/LEEME.md)). Sin fotos, muestra ilustraciones.
@@ -18,7 +19,7 @@ Sitio de **La Previa** con dos partes:
 ### Personalizar
 - **Datos del bar** (WhatsApp, Instagram, dirección, horarios): al principio de `landing.js`, en `CONFIG`.
 - **Promos, precios y textos**: directamente en `index.html`.
-- **Fotos**: copiarlas en `img/` con los nombres indicados en [`img/LEEME.md`](img/LEEME.md). Usá solo fotos propias o con licencia.
+- **Fotos**: copiarlas en `img/` con los nombres indicados en [`img/LEEME.md`](img/LEEME.md). Ojo: cualquier foto donde aparezca Messi necesita autorización de él o sus representantes para usarse en publicidad, aunque la foto sea propia.
 
 ---
 
